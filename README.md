@@ -25,7 +25,7 @@ gcc -Wall -Wextra -Werror -std=c11 -Iinclude src/main.c src/snake.c src/render.c
 ### Linux / macOS
 
 ```bash
-make
+gcc -Wall -Wextra -Werror -std=c11 -Iinclude src/main.c src/snake.c src/render.c src/input.c src/highscore.c -o snake
 ./snake
 ```
 

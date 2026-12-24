@@ -11,8 +11,9 @@ highscore.txt
 # Private internal notes (local only)
 PROJECT_NOTES.md
 
-# Local build file
+# Local build / test files
 Makefile
+tests/
 
 # Editor / OS
 .vscode/

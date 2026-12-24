@@ -9,9 +9,26 @@ void clear_screen(void) {
     HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
     SetConsoleCursorPosition(console, top_left);
 }
+
+static void clear_full_screen(void) {
+    HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_SCREEN_BUFFER_INFO csbi;
+    COORD top_left = {0, 0};
+    DWORD written = 0;
+    if (GetConsoleScreenBufferInfo(console, &csbi)) {
+        DWORD cells = (DWORD)csbi.dwSize.X * (DWORD)csbi.dwSize.Y;
+        FillConsoleOutputCharacterA(console, ' ', cells, top_left, &written);
+        FillConsoleOutputAttribute(console, csbi.wAttributes, cells, top_left, &written);
+    }
+    SetConsoleCursorPosition(console, top_left);
+}
 #else
 void clear_screen(void) {
     printf("\033[H\033[J");
+}
+
+static void clear_full_screen(void) {
+    clear_screen();
 }
 #endif
 
@@ -32,7 +49,7 @@ void render_board(const GameState *state) {
     clear_screen();
     printf("==================================\n");
     printf("   SNAKE GAME IN C  |  Score: %-4d\n", state->score);
-    printf("   High Score: %-4d |  Speed: %dms\n", state->high_score, state->delay_ms);
+    printf("   High Score: %-4d |  Speed: %-3dms\n", state->high_score, state->delay_ms);
     printf("==================================\n");
 
     putchar('+');
@@ -59,7 +76,7 @@ void render_board(const GameState *state) {
 }
 
 void render_game_over(const GameState *state) {
-    clear_screen();
+    clear_full_screen();
     puts("==================================");
     puts("            GAME OVER             ");
     puts("==================================");

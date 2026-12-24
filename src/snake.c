@@ -31,7 +31,7 @@ bool game_init(GameState *state, int high_score) {
     state->dir = DIR_RIGHT;
     state->pending_dir = DIR_RIGHT;
     state->score = 0;
-    state->high_score = high_score;
+    state->high_score = (high_score < 0) ? 0 : high_score;
     state->delay_ms = INITIAL_DELAY_MS;
     state->game_over = false;
     state->quit = false;
@@ -72,13 +72,36 @@ void game_free(GameState *state) {
     state->length = 0;
 }
 
+static bool is_opposite(Direction a, Direction b) {
+    return (a == DIR_UP && b == DIR_DOWN) ||
+           (a == DIR_DOWN && b == DIR_UP) ||
+           (a == DIR_LEFT && b == DIR_RIGHT) ||
+           (a == DIR_RIGHT && b == DIR_LEFT);
+}
+
 void game_set_direction(GameState *state, Direction next_dir) {
+    if (!state || state->game_over) {
+        return;
+    }
+    if (next_dir < DIR_UP || next_dir > DIR_RIGHT) {
+        return;
+    }
+    if (is_opposite(state->dir, next_dir)) {
+        return;
+    }
     state->pending_dir = next_dir;
 }
 
 void game_spawn_food(GameState *state) {
-    int max_attempts = BOARD_WIDTH * BOARD_HEIGHT;
-    for (int i = 0; i < max_attempts; ++i) {
+    int total_cells = BOARD_WIDTH * BOARD_HEIGHT;
+    if (state->length >= total_cells) {
+        state->food.x = -1;
+        state->food.y = -1;
+        state->game_over = true;
+        return;
+    }
+
+    for (int i = 0; i < total_cells; ++i) {
         int x = rand() % BOARD_WIDTH;
         int y = rand() % BOARD_HEIGHT;
         if (!game_point_on_snake(state, x, y, true)) {
@@ -87,6 +110,23 @@ void game_spawn_food(GameState *state) {
             return;
         }
     }
+
+    /* Deterministic fallback scan when the board is nearly full */
+    int start = rand() % total_cells;
+    for (int offset = 0; offset < total_cells; ++offset) {
+        int idx = (start + offset) % total_cells;
+        int x = idx % BOARD_WIDTH;
+        int y = idx / BOARD_WIDTH;
+        if (!game_point_on_snake(state, x, y, true)) {
+            state->food.x = x;
+            state->food.y = y;
+            return;
+        }
+    }
+
+    state->food.x = -1;
+    state->food.y = -1;
+    state->game_over = true;
 }
 
 static bool hits_self(const GameState *state, int next_x, int next_y, bool ate_food) {

@@ -8,6 +8,9 @@ build/
 # Runtime data
 highscore.txt
 
+# Private internal notes (local only)
+PROJECT_NOTES.md
+
 # Editor / OS
 .vscode/
 .DS_Store

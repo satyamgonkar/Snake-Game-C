@@ -1,0 +1,14 @@
+# Compiled binaries
+*.exe
+*.out
+*.o
+snake
+build/
+
+# Runtime data
+highscore.txt
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
